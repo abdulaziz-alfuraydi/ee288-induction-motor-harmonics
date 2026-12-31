@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EE 288 — Induction Motor Harmonics &amp; NEMA MG 1 Interactive Calculator</title>
+  <meta name="description" content="Interactive standards-based power quality workbench evaluating IEEE Std 519-2022 PCC voltage limits, NEMA MG 1 Part 30 Harmonic Voltage Factor (HVF) thermal derating for DOL motors, 12-pulse mitigation comparison, and 1-phase/3-phase distorted waveforms." />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #131e33;
+      --surface-alt: #0f172a;
+      --border: #26344d;
+      --border-strong: #385075;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    header {
+      background: linear-gradient(135deg, #0b2d4d 0%, #131e33 58%, #0f172a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 28px;
+    }
+
+    .header-inner {
+      max-width: 1340px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .header-inner > div {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.46rem;
+      letter-spacing: -0.01em;
+    }
+
+    header p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.9rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.77rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    .badge.warn {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .badge.info {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+    }
+
+    .header-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .nav-btn {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 7px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-strong);
+      color: #e2e8f0;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .nav-btn:hover {
+      background: #1e293b;
+      text-decoration: none;
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 20px 24px 32px;
+      display: grid;
+      grid-template-columns: 370px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.02rem;
+      color: var(--accent);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel h2 .sub-tag {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn {
+      background: var(--accent-dark);
+      color: #fff;
+      border: 1px solid transparent;
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { background: #0369a1; }
+    .btn.secondary {
+      background: #1e293b;
+      border-color: var(--border-strong);
+      color: #e2e8f0;
+    }
+    .btn.secondary:hover { background: #293852; }
+    .btn.active-preset {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 14px 0 8px;
+    }
+
+    .control { margin-bottom: 11px; }
+
+    .control label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 68px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="number"].num-in {
+      width: 68px;
+      padding: 4px 6px;
+      background: var(--surface-alt);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="number"].num-in.over {
+      color: #f87171;
+      border-color: rgba(239, 68, 68, 0.65);
+    }
+
+    .seq-pill {
+      font-size: 0.69rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+      margin-left: 5px;
+    }
+
+    .seq-neg {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .seq-pos {
+      background: rgba(56, 189, 248, 0.15);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+
+    .control span.val {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      max-width: 100%;
+      padding: 8px 9px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .inline-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .toggle-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 10px 11px;
+      margin-top: 12px;
+      font-size: 0.81rem;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .toggle-box input { margin-top: 3px; cursor: pointer; }
+
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .scope-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .scope-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.77rem;
+    }
+
+    .scope-pill .sp-title {
+      color: var(--muted);
+      font-weight: 600;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .scope-pill .sp-val {
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    .sp-good { color: #4ade80; }
+    .sp-warn { color: #fbbf24; }
+    .sp-danger { color: #f87171; }
+    .sp-muted { color: #cbd5e1; }
+
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .alert {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border-left: 4px solid;
+    }
+
+    .alert.ok {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: var(--good);
+      color: #bbf7d0;
+    }
+
+    .alert.warn {
+      background: rgba(245, 158, 11, 0.13);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .alert.danger {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .alert.info {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--accent);
+      color: #bae6fd;
+    }
+
+    .mitigation-card {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .mitigation-card.visible { display: block; }
+
+    .mitigation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mit-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 10px;
+    }
+
+    .mit-box .m-lbl { color: var(--muted); font-size: 0.72rem; }
+    .mit-box .m-val { font-weight: 700; color: #86efac; margin-top: 2px; font-size: 0.92rem; }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 11px;
+    }
+
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .kpi .label {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi .num {
+      font-size: 1.28rem;
+      font-weight: 700;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+
+    .kpi .num.good { color: #4ade80; }
+    .kpi .num.warn { color: #fbbf24; }
+    .kpi .num.danger { color: #f87171; }
+
+    .kpi .sub {
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      margin-top: 2px;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .chart-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .chart-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chart-title small {
+      font-weight: 500;
+      color: var(--muted);
+      font-size: 0.73rem;
+    }
+
+    .wave-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .wave-btn {
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: #131e33;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .wave-btn.active {
+      background: #0284c7;
+      border-color: #7dd3fc;
+      color: #ffffff;
+    }
+
+    .svg-wrap { width: 100%; overflow: hidden; }
+    .svg-wrap svg { width: 100%; height: auto; display: block; }
+
+    canvas#waveformCanvas {
+      width: 100%;
+      height: 230px;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .swatch.line {
+      height: 3px;
+      width: 16px;
+      border-radius: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-width: 100%;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 8px 10px;
+      text-align: left;
+      border-bottom: 1px solid #1e2d45;
+    }
+
+    th {
+      background: var(--surface-alt);
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    tr.violate { background: rgba(239, 68, 68, 0.10); }
+
+    .status-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-size: 0.71rem;
+      font-weight: 700;
+    }
+
+    .status-pass {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+
+    .status-fail {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+    }
+
+    .formula-box {
+      margin-top: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.77rem;
+      color: #cbd5e1;
+    }
+
+    .formula-box code {
+      color: #7dd3fc;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .export-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .export-bar .full { grid-column: 1 / -1; }
+
+    details.physics-notes {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.83rem;
+      color: #cbd5e1;
+    }
+
+    details.physics-notes summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--accent);
+      list-style: none;
+    }
+
+    details.physics-notes ul {
+      margin: 10px 0 4px;
+      padding-left: 18px;
+    }
+
+    details.physics-notes li { margin-bottom: 6px; }
+
+    footer {
+      max-width: 1340px;
+      margin: 0 auto;
+      padding: 14px 24px 28px;
+      color: var(--muted);
+      font-size: 0.79rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 980px) {
+      header { padding: 16px; }
+      .container {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 14px;
+      }
+      .scope-strip { grid-template-columns: 1fr; }
+      .mitigation-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .inline-two { grid-template-columns: 1fr; }
+      .presets { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #ffffff; color: #0f172a; }
+      header { background: #f8fafc; color: #0f172a; border-bottom: 2px solid #0f2a4a; }
+      header p, .muted { color: #334155; }
+      .panel, .kpi, .chart-box, .scope-pill, .mit-box {
+        background: #ffffff;
+        border-color: #cbd5e1;
+        color: #0f172a;
+        break-inside: avoid;
+      }
+      .header-links, .presets, .export-bar, .wave-controls { display: none; }
+      .container { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>EE 288: Induction Motor Harmonics &amp; NEMA MG 1 Thermal Derating Workbench</h1>
+        <p>Standards-Based Power-Quality Analyzer &mdash; IEEE Std 519-2022 PCC Voltage Limits (Table 1), NEMA MG 1 Part 30 DOL Motor Derating, 12-Pulse Mitigation &amp; 3-Phase Sequence Waveforms</p>
+        <div class="badge-row">
+          <span class="badge warn">ANALYTICAL SCREENING MODEL &mdash; NEMA MG 1 Part 30 (DOL Fixed-Freq. Bus @ 40 &deg;C; Not Part 31 PWM VFD / Not a Compliance Certificate)</span>
+          <span class="badge info">CI-Verified JS/Python Parity (scripts/harmonic_derating_calc.py)</span>
+        </div>
+      </div>
+      <div class="header-links">
+        <a class="nav-btn" href="https://github.com/abdulaziz-alfuraydi/ee288-induction-motor-harmonics" rel="noopener noreferrer">GitHub Repo</a>
+        <a class="nav-btn" href="https://abdulaziz-alfuraydi.github.io/" rel="noopener noreferrer">Portfolio Home</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <aside class="panel" aria-label="Harmonic Spectrum Controls">
+      <h2>Bus &amp; Harmonic Inputs <span class="sub-tag">Orders h=5..19</span></h2>
+
+      <div class="presets">
+        <button class="btn active-preset" id="preClean" onclick="applyPreset('clean')">LV-Compliant (4.82%)</button>
+        <button class="btn secondary" id="preHeavy" onclick="applyPreset('heavy')">Distorted Bus (12.84%)</button>
+        <button class="btn secondary" id="preSevere" onclick="applyPreset('severe')">VFD-Polluted Bus (19.97%)</button>
+        <button class="btn secondary" id="preIdeal" onclick="applyPreset('ideal')">Ideal Sine (0.00%)</button>
+      </div>
+
+      <div class="section-label">System &amp; Standard Settings</div>
+
+      <div class="control">
+        <label for="busClass">IEEE Std 519-2022 PCC Voltage Class (L-N)</label>
+        <select id="busClass" onchange="update()">
+          <option value="LV" selected>LV (&le; 1.0 kV &middot; e.g. 400 V) &mdash; 8.0% THD / 5.0% Indiv.</option>
+          <option value="MV">MV (1&ndash;69 kV &middot; e.g. 13.8 / 33 kV SEC) &mdash; 5.0% / 3.0%</option>
+          <option value="HV">HV (69&ndash;161 kV &middot; e.g. 110 / 132 kV) &mdash; 2.5% / 1.5%</option>
+          <option value="EHV">EHV (&gt; 161 kV &middot; e.g. 230 / 380 kV) &mdash; 1.5% / 1.0%</option>
+        </select>
+      </div>
+
+      <div class="inline-two">
+        <div class="control" style="margin-bottom:0;">
+          <label for="gridFreq">Grid Frequency</label>
+          <select id="gridFreq" onchange="update()">
+            <option value="60" selected>60 Hz (KSA / SEC)</option>
+            <option value="50">50 Hz (IEC / EU)</option>
+          </select>
+        </div>
+        <div class="control" style="margin-bottom:0;">
+          <label for="ambientMode">Design Ambient</label>
+          <select id="ambientMode" onchange="update()">
+            <option value="40" selected>40 &deg;C (NEMA Std)</option>
+            <option value="50">50 &deg;C (KSA Outdoor)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="ratedKw"><span>Motor Rated Power (DOL)</span><span class="val" id="vRatedKw">100 kW</span></label>
+        <input id="ratedKw" type="range" min="10" max="500" step="5" value="100" oninput="update()" />
+      </div>
+
+      <div class="section-label">Harmonic Voltages (% of V<sub>1</sub> &mdash; Slider or Exact Meter Entry)</div>
+
+      <div class="control">
+        <label for="h5"><span>5th Harmonic <span class="seq-pill seq-neg">Neg &minus;</span></span></label>
+        <div class="slider-row">
+          <input id="h5" type="range" min="0" max="20" step="0.1" value="3.5" oninput="syncFromSlider(5)" />
+          <input id="n5" class="num-in" type="number" min="0" max="30" step="0.1" value="3.5" aria-label="5th harmonic percent" oninput="syncFromNumber(5)" />
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="h7"><span>7th Harmonic <span class="seq-pill seq-pos">Pos +</span></span></label>
+        <div class="slider-row">
+          <input id="h7" type="range" min="0" max="15" step="0.1" value="2.5" oninput="syncFromSlider(7)" />
+          <input id="n7" class="num-in" type="number" min="0" max="30" step="0.1" value="2.5" aria-label="7th harmonic percent" oninput="syncFromNumber(7)" />
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="h11"><span>11th Harmonic <span class="seq-pill seq-neg">Neg &minus;</span></span></label>
+        <div class="slider-row">
+          <input id="h11" type="range" min="0" max="12" step="0.1" value="1.5" oninput="syncFromSlider(11)" />
+          <input id="n11" class="num-in" type="number" min="0" max="30" step="0.1" value="1.5" aria-label="11th harmonic percent" oninput="syncFromNumber(11)" />
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="h13"><span>13th Harmonic <span class="seq-pill seq-pos">Pos +</span></span></label>
+        <div class="slider-row">
+          <input id="h13" type="range" min="0" max="10" step="0.1" value="1.2" oninput="syncFromSlider(13)" />
+          <input id="n13" class="num-in" type="number" min="0" max="30" step="0.1" value="1.2" aria-label="13th harmonic percent" oninput="syncFromNumber(13)" />
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="h17"><span>17th Harmonic <span class="seq-pill seq-neg">Neg &minus;</span></span></label>
+        <div class="slider-row">
+          <input id="h17" type="range" min="0" max="8" step="0.1" value="0.8" oninput="syncFromSlider(17)" />
+          <input id="n17" class="num-in" type="number" min="0" max="30" step="0.1" value="0.8" aria-label="17th harmonic percent" oninput="syncFromNumber(17)" />
+        </div>
+      </div>
+
+      <div class="control">
+        <label for="h19"><span>19th Harmonic <span class="seq-pill seq-pos">Pos +</span></span></label>
+        <div class="slider-row">
+          <input id="h19" type="range" min="0" max="6" step="0.1" value="0.6" oninput="syncFromSlider(19)" />
+          <input id="n19" class="num-in" type="number" min="0" max="30" step="0.1" value="0.6" aria-label="19th harmonic percent" oninput="syncFromNumber(19)" />
+        </div>
+      </div>
+
+      <label class="toggle-box" for="chk12Pulse">
+        <input id="chk12Pulse" type="checkbox" onchange="update()" />
+        <span><strong>What-If: 12-Pulse Rectifier Scenario (&Delta;/Y-&Delta;)</strong><br /><span style="color:var(--muted);font-size:0.75rem;">12-pulse cancels rectifier input <em>current</em> harmonics (h5, h7, h17, h19); ~85% PCC voltage reduction shown is illustrative only (assumes linear Z<sub>sys</sub> &amp; sole harmonic source).</span></span>
+      </label>
+
+      <div class="formula-box">
+        <div><strong>Core Equations (Truncated at h=19; h&gt;19 assumed 0):</strong></div>
+        <div><code>THD_V = 100 &middot; &radic;(&Sigma; V_n&sup2;)</code></div>
+        <div><code>HVF   = &radic;(&Sigma; V_n&sup2; / n)</code> &nbsp;(NEMA Part 30 odd non-triplen)</div>
+        <div><code>V_rms = &radic;(1 + &Sigma; V_n&sup2;) pu</code> &nbsp;(phase-independent)</div>
+      </div>
+
+      <div class="export-bar">
+        <button class="btn secondary full" id="copyBtn" onclick="copyReport()">Copy Engineering Summary</button>
+        <button class="btn secondary" onclick="downloadJson()">Download JSON</button>
+        <button class="btn secondary" onclick="downloadCsv()">Download CSV</button>
+      </div>
+    </aside>
+
+    <main class="main-col">
+      <section class="panel" aria-live="polite">
+        <h2>Standards Assessment &amp; Thermal Derating Scorecard <span class="sub-tag" id="stdTag">IEEE 519-2022 LV &middot; NEMA MG 1 Part 30</span></h2>
+
+        <div class="scope-strip" id="scopeStrip"></div>
+        <div class="alerts" id="alerts"></div>
+        <div class="mitigation-card" id="mitigationCard"></div>
+        <div class="kpis" id="kpis"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Real-Time Power Quality &amp; NEMA MG 1 Visualizations <span class="sub-tag">Pure Offline SVG &amp; Canvas</span></h2>
+
+        <div class="charts-grid" style="margin-bottom:16px;">
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>A. Characteristic Harmonic Spectrum</span>
+              <small id="specSub">vs. IEEE 519 LV 5.0% Indiv. Limit</small>
+            </div>
+            <div class="svg-wrap" id="spectrumSvg"></div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch" style="background:#f59e0b;"></span><span>Negative Seq. (5, 11, 17)</span></span>
+              <span class="legend-item"><span class="swatch" style="background:#38bdf8;"></span><span>Positive Seq. (7, 13, 19)</span></span>
+              <span class="legend-item"><span class="swatch" style="background:#ef4444;"></span><span>Exceeds IEEE 519 Limit</span></span>
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>B. NEMA MG 1 Part 30 Derating (Digitized Fig. 30-1)</span>
+              <small id="derateSub">Live Operating Point</small>
+            </div>
+            <div class="svg-wrap" id="deratingSvg"></div>
+            <div class="legend-row">
+              <span class="legend-item"><span class="swatch line" style="background:#38bdf8;"></span><span>Digitized NEMA Fig. 30-1</span></span>
+              <span class="legend-item"><span class="swatch" style="background:#22c55e;"></span><span>Current Operating Point</span></span>
+              <span class="legend-item"><span class="swatch" style="background:#94a3b8;"></span><span>Ref. Presets (4.82% / 12.84%)</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div class="chart-title">
+            <span>C. Illustrative Synthesized Voltage Waveform (1 Cycle)</span>
+            <small id="waveSub">60 Hz (16.67 ms)</small>
+          </div>
+          <div class="wave-controls" role="group" aria-label="Waveform phase representation">
+            <button class="wave-btn active" id="wmFlat" onclick="setWaveMode('flat_top')">Phase A: 6-Pulse Flat-Top</button>
+            <button class="wave-btn" id="wmPeak" onclick="setWaveMode('worst_peak')">Phase A: Worst-Case Peak-Aligned</button>
+            <button class="wave-btn" id="wmThree" onclick="setWaveMode('three_phase')">3-Phase L-N (Va, Vb, Vc — True Sequence)</button>
+          </div>
+          <canvas id="waveformCanvas" aria-label="Synthesized distorted supply voltage waveform"></canvas>
+          <div class="legend-row" id="waveLegend"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Harmonic Order Breakdown &amp; Sequence Mechanics <span class="sub-tag" id="rippleTag">Indicative Torque Pulsation Freqs: 360 Hz (6th) &amp; 720 Hz (12th)</span></h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order (h)</th>
+                <th>Frequency</th>
+                <th>3-Phase Sequence</th>
+                <th>Indicative Torque Pair</th>
+                <th>Magnitude (% V<sub>1</sub>)</th>
+                <th>IEEE 519 PCC Indiv.</th>
+                <th>HVF Share (V<sub>n</sub>&sup2;/n)</th>
+              </tr>
+            </thead>
+            <tbody id="harmonicTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="physics-notes">
+        <summary>Engineering Scope Boundaries &amp; Physics Reference (Click to Expand)</summary>
+        <ul>
+          <li><strong>NEMA MG 1 Part 30 vs. Part 31:</strong> Part 30 (Fig. 30-1) evaluates across-the-line (DOL) sinusoidal motors operating at fixed rated frequency on a distorted supply bus (balanced 3-phase, negligible even harmonics, <code>40 &deg;C</code> standard ambient). PWM inverter-fed motors (subject to kHz carrier switching, <code>dv/dt</code> insulation stress, bearing EDM currents, and reduced low-speed shaft-fan cooling) fall under <strong>NEMA MG 1 Part 31</strong>. For formal motor qualification, verify against the latest <code>ANSI/NEMA MG 1</code> edition and OEM datasheet.</li>
+          <li><strong>Why HVF Weights by <code>1/n</code>:</strong> Harmonic leakage reactance rises linearly (<code>n&middot;X_l</code>), so harmonic current scales as <code>I_n &prop; V_n/n</code> and constant-R copper loss would scale as <code>V_n&sup2;/n&sup2;</code>; however, deep-bar rotor skin effect raises effective rotor resistance <code>R_n &prop; &radic;n</code> to <code>n</code>, making total harmonic rotor heating scale approximately with <code>V_n&sup2;/n</code>. Excess temperature rise accelerates insulation aging (~halving insulation life per <code>10 &deg;C</code> rise per Arrhenius/Montsinger rule).</li>
+          <li><strong>Why Triplens (3rd, 9th, 15th) Are Excluded from HVF:</strong> In balanced 3-phase systems, triplens are zero-sequence (in-phase across A/B/C) and cancel out of line-to-line voltages; standard &Delta; or ungrounded-Y induction motors block zero-sequence stator currents. Note: <strong>IEC 60034-1</strong> HVF differs (evaluates orders <code>2..13</code> non-triplen including even orders) and is not equated here.</li>
+          <li><strong>IEEE Std 519-2022 Compliance Scope:</strong> Table 1 governs <strong>PCC voltage distortion</strong> (line-to-neutral) evaluated statistically over 10-minute (<code>95th</code> percentile) and 3-second (<code>99th</code> percentile) intervals&mdash;not a single snapshot or motor terminal limit. Industrial customer compliance requires Table 2 <strong>Current TDD</strong> indexed by <code>I_sc / I_L</code> (not assessed here).</li>
+          <li><strong>KSA Outdoor Ambient (<code>50 &deg;C</code>):</strong> Industrial installations in Jubail/Riyadh are typically specified for <code>50 &deg;C</code> ambient, requiring separate ambient derating (or Class F insulation with Class B rise) in addition to harmonic derating; always confirm continuous rating with the motor OEM.</li>
+        </ul>
+      </details>
+    </main>
+  </div>
+
+  <footer>
+    <div>
+      <strong>Abdulaziz Mohammed Alfuraydi</strong> &mdash; B.Sc. Electrical Engineering (Communications &amp; Electronics), Majmaah University (Expected Jan 2027)
+    </div>
+    <div>
+      Offline Single-File Engineering Workbench &middot; Zero External CDNs &middot; CI-Verified Parity with <code>harmonic_derating_calc.py</code>
+    </div>
+  </footer>
+
+  <script>
+    "use strict";
+
+    // === PURE_MATH_CORE_START ===
+    // Digitized piecewise-linear approximation of NEMA MG 1 Part 30 (Fig. 30-1) matching scripts/harmonic_derating_calc.py
+    const HVF_REF = [0.00, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.10, 0.12];
+    const DF_REF  = [1.00, 1.00, 0.99, 0.97, 0.95, 0.92, 0.89, 0.85, 0.81, 0.77, 0.68];
+
+    const ORDERS = [
+      { n: 5,  seq: "Negative (−)", seqType: "neg", ripple: "6th (5th+7th)",  flatSign: -1 },
+      { n: 7,  seq: "Positive (+)", seqType: "pos", ripple: "6th (5th+7th)",  flatSign:  1 },
+      { n: 11, seq: "Negative (−)", seqType: "neg", ripple: "12th (11th+13th)", flatSign: -1 },
+      { n: 13, seq: "Positive (+)", seqType: "pos", ripple: "12th (11th+13th)", flatSign:  1 },
+      { n: 17, seq: "Negative (−)", seqType: "neg", ripple: "18th (17th+19th)", flatSign: -1 },
+      { n: 19, seq: "Positive (+)", seqType: "pos", ripple: "18th (17th+19th)", flatSign:  1 }
+    ];
+
+    // IEEE Std 519-2022 Table 1 PCC Voltage Distortion Limits (Line-to-Neutral)
+    const IEEE519_LIMITS = {
+      LV:  { label: "LV (V <= 1.0 kV · e.g. 400 V)",           thd: 8.0, indiv: 5.0 },
+      MV:  { label: "MV (1.0 < V <= 69 kV · 13.8/33 kV SEC)", thd: 5.0, indiv: 3.0 },
+      HV:  { label: "HV (69 < V <= 161 kV · 110/132 kV)",     thd: 2.5, indiv: 1.5 },
+      EHV: { label: "EHV (V > 161 kV · 230/380 kV)",          thd: 1.5, indiv: 1.0 }
+    };
+
+    const PRESETS = {
+      clean:  { btn: "preClean",  name: "LV-Compliant Bus",  vals: { 5: 3.5,  7: 2.5,  11: 1.5, 13: 1.2, 17: 0.8, 19: 0.6 } },
+      heavy:  { btn: "preHeavy",  name: "Distorted Bus",     vals: { 5: 9.5,  7: 6.5,  11: 4.0, 13: 3.2, 17: 2.0, 19: 1.5 } },
+      severe: { btn: "preSevere", name: "VFD-Polluted Bus",  vals: { 5: 14.0, 7: 10.5, 11: 7.0, 13: 5.0, 17: 3.5, 19: 2.5 } },
+      ideal:  { btn: "preIdeal",  name: "Ideal Sine",        vals: { 5: 0.0,  7: 0.0,  11: 0.0, 13: 0.0, 17: 0.0, 19: 0.0 } }
+    };
+
+    function computeThdPercent(harmonicsPu) {
+      let sqSum = 0.0;
+      for (const [k, rawV] of Object.entries(harmonicsPu)) {
+        const n = Number(k);
+        const v = Number(rawV) || 0.0;
+        if (v < 0) throw new RangeError("Negative harmonic at h=" + n);
+        if (n >= 2) sqSum += v * v;
+      }
+      return 100.0 * Math.sqrt(sqSum);
+    }
+
+    function computeHvf(harmonicsPu) {
+      let acc = 0.0;
+      for (const [k, rawV] of Object.entries(harmonicsPu)) {
+        const n = Number(k);
+        const v = Number(rawV) || 0.0;
+        if (v < 0) throw new RangeError("Negative harmonic at h=" + n);
+        if (n >= 5 && (n % 2 === 1) && (n % 3 !== 0)) {
+          acc += (v * v) / n;
+        }
+      }
+      return Math.sqrt(acc);
+    }
+
+    function nemaDeratingFactor(hvf) {
+      if (hvf < 0) throw new RangeError("HVF must be non-negative");
+      if (hvf <= HVF_REF[0]) return DF_REF[0];
+      const last = HVF_REF.length - 1;
+      if (hvf > HVF_REF[last]) return null; // Out of NEMA MG 1 Fig. 30-1 represented range
+      if (hvf === HVF_REF[last]) return DF_REF[last];
+      for (let i = 0; i < last; i++) {
+        if (hvf >= HVF_REF[i] && hvf <= HVF_REF[i + 1]) {
+          const t = (hvf - HVF_REF[i]) / (HVF_REF[i + 1] - HVF_REF[i]);
+          return DF_REF[i] + t * (DF_REF[i + 1] - DF_REF[i]);
+        }
+      }
+      return DF_REF[last];
+    }
+
+    function apply12PulseMitigation(pctMap) {
+      // Non-ideal 12-pulse Delta/Wye-Delta phase-shifting transformer attenuates h5, h7, h17, h19 by ~85%
+      const out = {};
+      for (const item of ORDERS) {
+        const v = Number(pctMap[item.n]) || 0.0;
+        const atten = (item.n === 5 || item.n === 7 || item.n === 17 || item.n === 19) ? 0.15 : 1.0;
+        out[item.n] = +(v * atten).toFixed(2);
+      }
+      return out;
+    }
+
+    function evaluateSpectrum(pctMap, busKey, ratedKw) {
+      const limit = IEEE519_LIMITS[busKey];
+      const pu = {};
+      const violations = [];
+      for (const item of ORDERS) {
+        const vPct = Math.max(0, Number(pctMap[item.n]) || 0.0);
+        pu[item.n] = vPct / 100.0;
+        if (vPct > limit.indiv + 1e-9) {
+          violations.push(`h=${item.n} (${vPct.toFixed(1)}% > ${limit.indiv.toFixed(1)}%)`);
+        }
+      }
+      const thdPct = computeThdPercent(pu);
+      const hvf = computeHvf(pu);
+      const df = nemaDeratingFactor(hvf);
+      const outOfRange = df === null;
+      const vRmsPu = Math.sqrt(1.0 + Math.pow(thdPct / 100.0, 2));
+      const deratedKw = outOfRange ? null : (ratedKw * df);
+      const lostKw = outOfRange ? null : (ratedKw - deratedKw);
+      const thdPass = thdPct <= limit.thd + 1e-9;
+      const indivPass = violations.length === 0;
+      return {
+        pu, thdPct, hvf, df, outOfRange, vRmsPu, deratedKw, lostKw,
+        thdPass, indivPass, ieeePass: thdPass && indivPass, violations
+      };
+    }
+    // === PURE_MATH_CORE_END ===
+
+    const REF_CLEAN_HVF = computeHvf({ 5: 0.035, 7: 0.025, 11: 0.015, 13: 0.012, 17: 0.008, 19: 0.006 });
+    const REF_CLEAN_DF  = nemaDeratingFactor(REF_CLEAN_HVF);
+    const REF_HEAVY_HVF = computeHvf({ 5: 0.095, 7: 0.065, 11: 0.040, 13: 0.032, 17: 0.020, 19: 0.015 });
+    const REF_HEAVY_DF  = nemaDeratingFactor(REF_HEAVY_HVF);
+
+    let waveMode = "flat_top";
+    let lastReportObj = null;
+    let lastSummaryText = "";
+
+    function setActivePresetButton(activeId) {
+      for (const key of Object.keys(PRESETS)) {
+        const el = document.getElementById(PRESETS[key].btn);
+        if (!el) continue;
+        el.className = (el.id === activeId) ? "btn active-preset" : "btn secondary";
+      }
+    }
+
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      for (const item of ORDERS) {
+        const val = p.vals[item.n].toFixed(1);
+        document.getElementById("h" + item.n).value = val;
+        document.getElementById("n" + item.n).value = val;
+      }
+      setActivePresetButton(p.btn);
+      update();
+    }
+
+    function syncFromSlider(n) {
+      const val = parseFloat(document.getElementById("h" + n).value) || 0;
+      document.getElementById("n" + n).value = val.toFixed(1);
+      setActivePresetButton(null);
+      update();
+    }
+
+    function syncFromNumber(n) {
+      const numEl = document.getElementById("n" + n);
+      let val = parseFloat(numEl.value);
+      if (isNaN(val) || val < 0) val = 0;
+      if (val > 30) val = 30;
+      const sliderEl = document.getElementById("h" + n);
+      sliderEl.value = Math.min(parseFloat(sliderEl.max), val).toFixed(1);
+      setActivePresetButton(null);
+      update();
+    }
+
+    function setWaveMode(mode) {
+      waveMode = mode;
+      document.getElementById("wmFlat").className  = "wave-btn" + (mode === "flat_top" ? " active" : "");
+      document.getElementById("wmPeak").className  = "wave-btn" + (mode === "worst_peak" ? " active" : "");
+      document.getElementById("wmThree").className = "wave-btn" + (mode === "three_phase" ? " active" : "");
+      update();
+    }
+
+    function getState() {
+      const busKey = document.getElementById("busClass").value;
+      const limit = IEEE519_LIMITS[busKey];
+      const freqHz = parseInt(document.getElementById("gridFreq").value, 10);
+      const ambientC = parseInt(document.getElementById("ambientMode").value, 10);
+      const ratedKw = parseFloat(document.getElementById("ratedKw").value);
+      const compare12Pulse = document.getElementById("chk12Pulse").checked;
+      const pct = {};
+      for (const item of ORDERS) {
+        let v = parseFloat(document.getElementById("n" + item.n).value);
+        if (isNaN(v) || v < 0) v = 0;
+        pct[item.n] = v;
+      }
+      return { busKey, limit, freqHz, ambientC, ratedKw, compare12Pulse, pct };
+    }
+
+    function renderSpectrumSvg(pct, limit) {
+      const W = 440, H = 228;
+      const padL = 42, padR = 14, padT = 16, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxVal = Math.max(12, limit.indiv * 1.4, ...ORDERS.map(o => pct[o.n] + 1.5));
+      const yMax = Math.ceil(maxVal / 2) * 2;
+      const yScale = v => padT + plotH - (v / yMax) * plotH;
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const val = (yMax * i) / 4;
+        const y = yScale(val);
+        grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e2d45" stroke-width="1" />`;
+        grid += `<text x="${padL - 7}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="10.5" text-anchor="end">${val.toFixed(0)}%</text>`;
+      }
+
+      const slotW = plotW / ORDERS.length;
+      const barW = Math.min(38, slotW * 0.58);
+      let bars = "";
+      ORDERS.forEach((item, idx) => {
+        const val = pct[item.n];
+        const cx = padL + slotW * (idx + 0.5);
+        const x = cx - barW / 2;
+        const y = yScale(val);
+        const h = Math.max(0, padT + plotH - y);
+        const exceeds = val > limit.indiv + 1e-9;
+        const fill = exceeds ? "#ef4444" : (item.seqType === "neg" ? "#f59e0b" : "#38bdf8");
+        bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="${fill}" />`;
+        bars += `<text x="${cx.toFixed(1)}" y="${Math.max(12, y - 5).toFixed(1)}" fill="${exceeds ? '#fca5a5' : '#e2e8f0'}" font-size="10.5" font-weight="700" text-anchor="middle">${val.toFixed(1)}%</text>`;
+        bars += `<text x="${cx.toFixed(1)}" y="${H - 15}" fill="#cbd5e1" font-size="11" font-weight="600" text-anchor="middle">h=${item.n}</text>`;
+        bars += `<text x="${cx.toFixed(1)}" y="${H - 3}" fill="${item.seqType === 'neg' ? '#fcd34d' : '#7dd3fc'}" font-size="9.5" text-anchor="middle">${item.seqType === 'neg' ? 'Neg' : 'Pos'}</text>`;
+      });
+
+      const limY = yScale(limit.indiv);
+      const limitLine = `
+        <line x1="${padL}" y1="${limY.toFixed(1)}" x2="${W - padR}" y2="${limY.toFixed(1)}" stroke="#f87171" stroke-width="1.8" stroke-dasharray="5,4" />
+        <rect x="${W - padR - 122}" y="${Math.max(padT + 2, limY - 19).toFixed(1)}" width="120" height="16" rx="3" fill="rgba(11,18,32,0.88)" stroke="#f87171" stroke-width="0.8" />
+        <text x="${W - padR - 62}" y="${Math.max(padT + 13, limY - 8).toFixed(1)}" fill="#fecaca" font-size="9.6" font-weight="700" text-anchor="middle">IEEE 519 Limit: ${limit.indiv.toFixed(1)}%</text>
+      `;
+
+      document.getElementById("spectrumSvg").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Harmonic voltage spectrum bar chart">
+          ${grid}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#385075" stroke-width="1.2" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#385075" stroke-width="1.2" />
+          ${bars}
+          ${limitLine}
+        </svg>
+      `;
+    }
+
+    function renderDeratingSvg(hvf, df, outOfRange) {
+      const W = 440, H = 228;
+      const padL = 46, padR = 16, padT = 16, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const xMax = 0.12;
+      const yMin = 0.65, yMax = 1.03;
+
+      const xScale = v => padL + (Math.min(xMax, Math.max(0, v)) / xMax) * plotW;
+      const yScale = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+      let grid = "";
+      [0.70, 0.80, 0.90, 1.00].forEach(yv => {
+        const y = yScale(yv);
+        grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#1e2d45" stroke-width="1" />`;
+        grid += `<text x="${padL - 7}" y="${(y + 4).toFixed(1)}" fill="#94a3b8" font-size="10.5" text-anchor="end">${(yv * 100).toFixed(0)}%</text>`;
+      });
+      [0.00, 0.03, 0.06, 0.09, 0.12].forEach(xv => {
+        const x = xScale(xv);
+        grid += `<line x1="${x.toFixed(1)}" y1="${padT}" x2="${x.toFixed(1)}" y2="${padT + plotH}" stroke="#1e2d45" stroke-width="1" />`;
+        grid += `<text x="${x.toFixed(1)}" y="${H - 14}" fill="#cbd5e1" font-size="10.5" text-anchor="middle">${xv.toFixed(2)}</text>`;
+      });
+      grid += `<text x="${padL + plotW / 2}" y="${H - 2}" fill="#94a3b8" font-size="10" text-anchor="middle">Harmonic Voltage Factor (HVF)</text>`;
+
+      const pts = HVF_REF.map((hv, idx) => `${xScale(hv).toFixed(1)},${yScale(DF_REF[idx]).toFixed(1)}`).join(" ");
+      const areaPts = `${xScale(0).toFixed(1)},${(padT + plotH).toFixed(1)} ${pts} ${xScale(0.12).toFixed(1)},${(padT + plotH).toFixed(1)}`;
+
+      const cxClean = xScale(REF_CLEAN_HVF), cyClean = yScale(REF_CLEAN_DF);
+      const cxHeavy = xScale(REF_HEAVY_HVF), cyHeavy = yScale(REF_HEAVY_DF);
+
+      const px = xScale(Math.min(xMax, hvf));
+      const py = yScale(outOfRange ? 0.68 : df);
+      const ptColor = outOfRange ? "#ef4444" : (df < 0.999 ? "#f59e0b" : "#22c55e");
+      const labelLeft = px > W - 158;
+      const boxX = labelLeft ? px - 134 : px + 10;
+      const boxY = Math.min(padT + plotH - 36, Math.max(padT + 4, py - 14));
+      const dfText = outOfRange ? "OUT OF RANGE" : `DF = ${(df * 100).toFixed(1)}%`;
+
+      document.getElementById("deratingSvg").innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="NEMA MG 1 thermal derating curve versus HVF">
+          <defs>
+            <linearGradient id="dfGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02" />
+            </linearGradient>
+          </defs>
+          ${grid}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#385075" stroke-width="1.2" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#385075" stroke-width="1.2" />
+          <polygon points="${areaPts}" fill="url(#dfGrad)" />
+          <polyline points="${pts}" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linejoin="round" />
+
+          <circle cx="${cxClean.toFixed(1)}" cy="${cyClean.toFixed(1)}" r="4" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2" />
+          <rect x="${(cxHeavy - 3.5).toFixed(1)}" y="${(cyHeavy - 3.5).toFixed(1)}" width="7" height="7" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2" />
+
+          <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${(padT + plotH).toFixed(1)}" stroke="${ptColor}" stroke-width="1.2" stroke-dasharray="3,3" />
+          <line x1="${padL}" y1="${py.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${ptColor}" stroke-width="1.2" stroke-dasharray="3,3" />
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7.5" fill="${ptColor}" opacity="0.24" />
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.8" fill="${ptColor}" stroke="#ffffff" stroke-width="1.5" />
+
+          <rect x="${boxX.toFixed(1)}" y="${boxY.toFixed(1)}" width="124" height="32" rx="5" fill="rgba(11,18,32,0.92)" stroke="${ptColor}" stroke-width="1" />
+          <text x="${(boxX + 8).toFixed(1)}" y="${(boxY + 13).toFixed(1)}" fill="#f8fafc" font-size="10" font-weight="700">HVF = ${hvf.toFixed(4)}</text>
+          <text x="${(boxX + 8).toFixed(1)}" y="${(boxY + 26).toFixed(1)}" fill="${ptColor}" font-size="10" font-weight="700">${dfText}</text>
+        </svg>
+      `;
+    }
+
+    function renderWaveform(pu, freqHz) {
+      const canvas = document.getElementById("waveformCanvas");
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const boxW = canvas.parentElement ? (canvas.parentElement.clientWidth - 24) : 720;
+      const cssW = Math.max(240, boxW);
+      const cssH = 230;
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssW, cssH);
+
+      const padL = 48, padR = 16, padT = 16, padB = 28;
+      const plotW = cssW - padL - padR;
+      const plotH = cssH - padT - padB;
+      const midY = padT + plotH / 2;
+
+      const N = 480;
+      const periodMs = 1000.0 / freqHz;
+      const SQRT2 = Math.SQRT2;
+      const fund = new Float64Array(N + 1);
+      const va = new Float64Array(N + 1);
+      const vb = new Float64Array(N + 1);
+      const vc = new Float64Array(N + 1);
+
+      let vPeak = 0.0;
+      let sumSq = 0.0;
+      const twoPi3 = (2.0 * Math.PI) / 3.0;
+
+      for (let i = 0; i <= N; i++) {
+        const theta = (2.0 * Math.PI * i) / N;
+        const v1a = SQRT2 * Math.sin(theta);
+        let da = v1a;
+        let db = SQRT2 * Math.sin(theta - twoPi3);
+        let dc = SQRT2 * Math.sin(theta + twoPi3);
+
+        for (const item of ORDERS) {
+          const amp = SQRT2 * (pu[item.n] || 0.0);
+          if (waveMode === "worst_peak") {
+            // Constructive peak alignment at theta = pi/2: sin(n*pi/2) = +1 for 5,13,17? No: 5%4=1(+1), 7%4=3(-1), 11%4=3(-1), 13%4=1(+1), 17%4=1(+1), 19%4=3(-1)
+            const peakSign = (item.n % 4 === 1) ? 1 : -1;
+            da += peakSign * amp * Math.sin(item.n * theta);
+          } else {
+            const sgn = item.flatSign;
+            da += sgn * amp * Math.sin(item.n * theta);
+            db += sgn * amp * Math.sin(item.n * (theta - twoPi3));
+            dc += sgn * amp * Math.sin(item.n * (theta + twoPi3));
+          }
+        }
+        fund[i] = v1a;
+        va[i] = da;
+        vb[i] = db;
+        vc[i] = dc;
+        const absV = Math.abs(da);
+        if (absV > vPeak) vPeak = absV;
+        if (i < N) sumSq += da * da;
+      }
+
+      const vRmsSample = Math.sqrt(sumSq / N);
+      const crestFactor = vRmsSample > 0 ? (vPeak / vRmsSample) : Math.SQRT2;
+      const yLim = Math.max(1.85, Math.ceil((vPeak + 0.2) * 2) / 2);
+      const yScale = v => midY - (v / yLim) * (plotH / 2);
+
+      ctx.lineWidth = 1;
+      ctx.font = "11px Segoe UI, system-ui, sans-serif";
+      ctx.fillStyle = "#94a3b8";
+
+      [-1.5, -0.75, 0.0, 0.75, 1.5].forEach(val => {
+        const y = yScale(val);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(cssW - padR, y);
+        ctx.strokeStyle = val === 0 ? "#385075" : "#1e2d45";
+        ctx.stroke();
+        ctx.textAlign = "right";
+        ctx.fillText(val.toFixed(2) + " pu", padL - 6, y + 4);
+      });
+
+      [0, 0.25, 0.5, 0.75, 1.0].forEach(frac => {
+        const x = padL + frac * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.strokeStyle = "#1e2d45";
+        ctx.stroke();
+        ctx.textAlign = "center";
+        ctx.fillText((frac * periodMs).toFixed(2) + " ms", x, cssH - 8);
+      });
+
+      function drawTrace(arr, color, width, dash) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const x = padL + (i / N) * plotW;
+          const y = yScale(arr[i]);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (waveMode === "three_phase") {
+        drawTrace(va, "#38bdf8", 2.2, null);
+        drawTrace(vb, "#f59e0b", 2.0, null);
+        drawTrace(vc, "#22c55e", 2.0, null);
+        document.getElementById("waveLegend").innerHTML = `
+          <span class="legend-item"><span class="swatch line" style="background:#38bdf8;"></span><span>Phase A: V<sub>a</sub>(t)</span></span>
+          <span class="legend-item"><span class="swatch line" style="background:#f59e0b;"></span><span>Phase B: V<sub>b</sub>(t &minus; 120&deg;&middot;h)</span></span>
+          <span class="legend-item"><span class="swatch line" style="background:#22c55e;"></span><span>Phase C: V<sub>c</sub>(t + 120&deg;&middot;h)</span></span>
+          <span class="legend-item" style="color:var(--muted);">True 3-phase sequence rotation (5,11,17 = Neg; 7,13,19 = Pos)</span>
+        `;
+      } else {
+        drawTrace(fund, "#64748b", 1.6, [6, 4]);
+        drawTrace(va, waveMode === "worst_peak" ? "#f59e0b" : "#38bdf8", 2.4, null);
+        const modeTxt = waveMode === "worst_peak"
+          ? "Worst-Case Constructive Peak Phase (THD &amp; HVF unchanged!)"
+          : "6-Pulse Flat-Top Assumed Phase (pu on V<sub>1,rms</sub> base)";
+        document.getElementById("waveLegend").innerHTML = `
+          <span class="legend-item"><span class="swatch line" style="background:#64748b;"></span><span>Pure Fundamental V<sub>1</sub>(t)</span></span>
+          <span class="legend-item"><span class="swatch line" style="background:${waveMode === 'worst_peak' ? '#f59e0b' : '#38bdf8'};"></span><span>${modeTxt}</span></span>
+        `;
+      }
+
+      return { vPeak, crestFactor };
+    }
+
+    function update() {
+      const { busKey, limit, freqHz, ambientC, ratedKw, compare12Pulse, pct } = getState();
+      const res = evaluateSpectrum(pct, busKey, ratedKw);
+
+      document.getElementById("vRatedKw").textContent = `${ratedKw.toFixed(0)} kW`;
+      document.getElementById("stdTag").textContent = `IEEE 519-2022 ${busKey} · NEMA MG 1 Part 30`;
+      document.getElementById("specSub").textContent = `vs. IEEE 519 ${busKey} ${limit.indiv.toFixed(1)}% Indiv. Limit`;
+      document.getElementById("rippleTag").textContent = `Indicative Torque Pulsation Freqs: ${6 * freqHz} Hz (6th) & ${12 * freqHz} Hz (12th)`;
+
+      for (const item of ORDERS) {
+        const numEl = document.getElementById("n" + item.n);
+        const over = pct[item.n] > limit.indiv + 1e-9;
+        numEl.className = over ? "num-in over" : "num-in";
+      }
+
+      const { vPeak, crestFactor } = renderWaveform(res.pu, freqHz);
+      renderSpectrumSvg(pct, limit);
+      renderDeratingSvg(res.hvf, res.df, res.outOfRange);
+
+      document.getElementById("derateSub").textContent = res.outOfRange
+        ? `HVF ${res.hvf.toFixed(4)} → OUT OF RANGE (> 0.12)`
+        : `HVF ${res.hvf.toFixed(4)} → ${(res.df * 100).toFixed(1)}% Rated Load`;
+
+      document.getElementById("waveSub").textContent =
+        `${freqHz} Hz (${(1000 / freqHz).toFixed(2)} ms) · V_rms = ${res.vRmsPu.toFixed(4)} pu · Peak = ${vPeak.toFixed(3)} pu · CF = ${crestFactor.toFixed(3)} (Phase-Dependent)`;
+
+      // 3-pillar independent assessment strip
+      document.getElementById("scopeStrip").innerHTML = `
+        <div class="scope-pill">
+          <span class="sp-title">PCC Voltage Snapshot (IEEE 519 Table 1, L-N)</span>
+          <span class="sp-val ${res.ieeePass ? 'sp-good' : 'sp-danger'}">${res.ieeePass ? 'PASS (Snapshot)' : 'FAIL (Snapshot)'} &mdash; ${busKey}</span>
+        </div>
+        <div class="scope-pill">
+          <span class="sp-title">Motor Derating (NEMA Part 30 DOL @ 40 &deg;C)</span>
+          <span class="sp-val ${res.outOfRange ? 'sp-danger' : (res.df < 0.999 ? 'sp-warn' : 'sp-good')}">${res.outOfRange ? 'OUT OF RANGE (>0.12)' : 'INDICATIVE (' + (res.df * 100).toFixed(1) + '%)'}</span>
+        </div>
+        <div class="scope-pill">
+          <span class="sp-title">Customer Current Distortion (IEEE 519 TDD)</span>
+          <span class="sp-val sp-muted">NOT ASSESSED (requires I<sub>sc</sub>/I<sub>L</sub> &amp; I<sub>L</sub>)</span>
+        </div>
+      `;
+
+      // Engineering Alerts
+      const alerts = [];
+      if (res.outOfRange) {
+        alerts.push({
+          cls: "danger",
+          msg: `OUT OF NEMA MG 1 FIG. 30-1 RANGE: HVF = ${res.hvf.toFixed(4)} exceeds the represented curve ceiling (0.12). No permissible kW output is extrapolated; obtain a motor OEM thermal assessment and system harmonic study.`
+        });
+      } else if (res.df < 0.999) {
+        alerts.push({
+          cls: "warn",
+          msg: `INDICATIVE THERMAL DERATING (NEMA MG 1 Part 30, DOL @ 40 °C): HVF = ${res.hvf.toFixed(4)} indicates derating to ${(res.df * 100).toFixed(1)}% (${res.deratedKw.toFixed(1)} kW of ${ratedKw.toFixed(0)} kW; ${res.lostKw.toFixed(1)} kW thermal margin loss).`
+        });
+      }
+
+      if (ambientC === 50) {
+        alerts.push({
+          cls: "info",
+          msg: `KSA 50 °C OUTDOOR AMBIENT CONTEXT (Jubail / Riyadh): NEMA MG 1 Fig. 30-1 assumes a 40 °C standard ambient. At 50 °C outdoor design ambient, additional ambient derating applies on top of harmonic derating unless the motor is specified with Class F insulation at Class B temperature rise (confirm with OEM / SAES-P-113 / SEC spec).`
+        });
+      }
+
+      if (!res.ieeePass) {
+        const reasons = [];
+        if (!res.thdPass) reasons.push(`THD_V = ${res.thdPct.toFixed(2)}% > ${limit.thd.toFixed(1)}%`);
+        if (!res.indivPass) reasons.push(`Individual violations: ${res.violations.join(", ")}`);
+        alerts.push({
+          cls: "danger",
+          msg: `IEEE Std 519-2022 ${busKey} PCC SNAPSHOT EXCEEDANCE (${limit.label}): ${reasons.join(" | ")}. Formal IEEE 519 compliance requires statistical 10-min 95th / 3-s 99th percentile metering and customer current TDD evaluation.`
+        });
+      } else {
+        let extraNote = "";
+        if (busKey === "LV" && (res.thdPct > 5.0 || ORDERS.some(o => pct[o.n] > 3.0))) {
+          extraNote = " Note: This same spectrum would FAIL stricter MV (1–69 kV) IEEE 519 limits (5% THD / 3% individual).";
+        }
+        alerts.push({
+          cls: "ok",
+          msg: `IEEE Std 519-2022 ${busKey} PCC SNAPSHOT PASS: THD_V (${res.thdPct.toFixed(2)}% ≤ ${limit.thd.toFixed(1)}%) and all individual orders (≤ ${limit.indiv.toFixed(1)}%) are within Table 1 voltage limits (current TDD not assessed).${extraNote}`
+        });
+      }
+
+      document.getElementById("alerts").innerHTML = alerts
+        .map(a => `<div class="alert ${a.cls}">${a.msg}</div>`)
+        .join("");
+
+      // 12-Pulse Mitigation Comparison Card
+      const mitCard = document.getElementById("mitigationCard");
+      let mitRes = null;
+      if (compare12Pulse) {
+        const mitPct = apply12PulseMitigation(pct);
+        mitRes = evaluateSpectrum(mitPct, busKey, ratedKw);
+        const recKw = (!res.outOfRange && !mitRes.outOfRange)
+          ? `+${(mitRes.deratedKw - res.deratedKw).toFixed(1)} kW recovered`
+          : (res.outOfRange && !mitRes.outOfRange ? `Restored to ${mitRes.deratedKw.toFixed(1)} kW` : "Still > 0.12");
+        mitCard.className = "mitigation-card visible";
+        mitCard.innerHTML = `
+          <div style="font-size:0.84rem;font-weight:700;color:#86efac;">
+            What-If 12-Pulse Scenario (&Delta;/Y-&Delta; &mdash; Illustrative ~85% PCC voltage scaling on h5, h7, h17, h19 assuming linear Z<sub>sys</sub> &amp; sole drive source; actual PCC voltage depends on grid impedance &amp; background loads)
+          </div>
+          <div class="mitigation-grid">
+            <div class="mit-box"><div class="m-lbl">Voltage THD</div><div class="m-val">${res.thdPct.toFixed(2)}% &rarr; ${mitRes.thdPct.toFixed(2)}%</div></div>
+            <div class="mit-box"><div class="m-lbl">Motor HVF</div><div class="m-val">${res.hvf.toFixed(4)} &rarr; ${mitRes.hvf.toFixed(4)}</div></div>
+            <div class="mit-box"><div class="m-lbl">NEMA Derating / Capacity</div><div class="m-val">${mitRes.outOfRange ? 'OUT OF RANGE' : (mitRes.df * 100).toFixed(1) + '% (' + recKw + ')'}</div></div>
+            <div class="mit-box"><div class="m-lbl">IEEE 519 ${busKey} Snapshot</div><div class="m-val">${res.ieeePass ? 'PASS' : 'FAIL'} &rarr; ${mitRes.ieeePass ? 'PASS' : 'FAIL'}</div></div>
+          </div>
+        `;
+      } else {
+        mitCard.className = "mitigation-card";
+        mitCard.innerHTML = "";
+      }
+
+      const kpiData = [
+        {
+          label: "Voltage THD (THD_V, h≤19)",
+          num: `${res.thdPct.toFixed(2)}%`,
+          cls: res.thdPass ? "good" : "danger",
+          sub: `IEEE 519 ${busKey} Table 1: ≤ ${limit.thd.toFixed(1)}%`
+        },
+        {
+          label: "Partial HVF (h=5..19)",
+          num: res.hvf.toFixed(4),
+          cls: res.outOfRange ? "danger" : (res.hvf > 0.02 ? "warn" : "good"),
+          sub: res.outOfRange ? "Exceeds Fig. 30-1 ceiling (0.12)" : (res.hvf <= 0.02 ? "≤ 0.020 (no derating zone)" : "Truncated at h=19; h>19 = 0")
+        },
+        {
+          label: "NEMA MG 1 Derating",
+          num: res.outOfRange ? "OUT OF RANGE" : `${(res.df * 100).toFixed(1)}%`,
+          cls: res.outOfRange ? "danger" : (res.df < 0.999 ? "warn" : "good"),
+          sub: res.outOfRange ? "Consult OEM (HVF > 0.12)" : `Factor = ${res.df.toFixed(3)} (@ 40 °C DOL base)`
+        },
+        {
+          label: ambientC === 50 ? "Indicative Output (50 °C OEM Check)" : "Indicative Motor Output",
+          num: res.outOfRange ? "Consult OEM" : (ambientC === 50 ? `≤ ${res.deratedKw.toFixed(1)} kW*` : `${res.deratedKw.toFixed(1)} kW`),
+          cls: res.outOfRange ? "danger" : ((ambientC === 50 || res.lostKw > 0.1) ? "warn" : "good"),
+          sub: res.outOfRange
+            ? "Not extrapolated above HVF 0.12"
+            : (ambientC === 50
+              ? `40 °C NEMA base only; add 50 °C OEM derating`
+              : (res.lostKw > 0.1 ? `−${res.lostKw.toFixed(1)} kW vs. ${ratedKw.toFixed(0)} kW` : `Full ${ratedKw.toFixed(0)} kW (@ 40 °C base)`))
+        },
+        {
+          label: "IEEE 519 PCC Snapshot",
+          num: res.ieeePass ? "PASS" : "FAIL",
+          cls: res.ieeePass ? "good" : "danger",
+          sub: res.ieeePass ? `${busKey} Table 1 L-N voltage only` : `${res.violations.length} indiv. + ${res.thdPass ? 0 : 1} THD breach`
+        },
+        {
+          label: "True RMS / Peak (Illustrative)",
+          num: `${res.vRmsPu.toFixed(4)} pu`,
+          cls: "",
+          sub: `Peak ${vPeak.toFixed(3)} pu · CF ${crestFactor.toFixed(2)} (phase-dep.)`
+        }
+      ];
+
+      document.getElementById("kpis").innerHTML = kpiData
+        .map(k => `<div class="kpi"><div class="label">${k.label}</div><div class="num ${k.cls}">${k.num}</div><div class="sub">${k.sub}</div></div>`)
+        .join("");
+
+      const hvfSqTotal = res.hvf * res.hvf;
+      let rows = "";
+      for (const item of ORDERS) {
+        const valPct = pct[item.n];
+        const valPu = res.pu[item.n];
+        const hvfTerm = (valPu * valPu) / item.n;
+        const sharePct = hvfSqTotal > 1e-12 ? (100.0 * hvfTerm / hvfSqTotal) : 0.0;
+        const over = valPct > limit.indiv + 1e-9;
+        rows += `
+          <tr class="${over ? 'violate' : ''}">
+            <td><strong>h = ${item.n}</strong></td>
+            <td>${item.n * freqHz} Hz</td>
+            <td><span class="seq-pill ${item.seqType === 'neg' ? 'seq-neg' : 'seq-pos'}" style="margin-left:0;">${item.seq}</span></td>
+            <td>${item.ripple}</td>
+            <td><strong>${valPct.toFixed(1)}%</strong></td>
+            <td><span class="status-chip ${over ? 'status-fail' : 'status-pass'}">${over ? 'EXCEEDS (> ' + limit.indiv.toFixed(1) + '%)' : 'PASS'}</span></td>
+            <td>${sharePct.toFixed(1)}%</td>
+          </tr>
+        `;
+      }
+      document.getElementById("harmonicTable").innerHTML = rows;
+
+      lastReportObj = {
+        tool: "EE 288 Induction Motor Harmonics & NEMA MG 1 Workbench",
+        model_scope: "Analytical digitized NEMA MG 1 Part 30 Fig. 30-1 (DOL fixed-freq motor @ 40 C, truncated at h19; NOT Part 31 PWM VFD output)",
+        standards_scope: {
+          ieee_519_table1: "PCC L-N voltage snapshot only (formal compliance requires statistical 10-min 95th / 3-s 99th percentile)",
+          ieee_519_tdd: "NOT_ASSESSED",
+          iec_60034_1: "NOT_EQUATED"
+        },
+        inputs: {
+          bus_class: busKey,
+          grid_freq_hz: freqHz,
+          design_ambient_c: ambientC,
+          motor_rated_kw: ratedKw,
+          harmonics_pct_v1: { ...pct },
+          waveform_mode: waveMode
+        },
+        results: {
+          thd_v_pct: +res.thdPct.toFixed(4),
+          hvf_h5_to_h19: +res.hvf.toFixed(6),
+          nema_derating_factor: res.outOfRange ? null : +res.df.toFixed(4),
+          nema_status: res.outOfRange ? "OUT_OF_CURVE_RANGE" : "INDICATIVE",
+          indicative_motor_output_kw: res.outOfRange ? null : +res.deratedKw.toFixed(2),
+          ieee_519_pcc_voltage_snapshot: res.ieeePass ? "PASS" : "FAIL",
+          v_rms_pu: +res.vRmsPu.toFixed(5),
+          illustrative_v_peak_pu: +vPeak.toFixed(4),
+          illustrative_crest_factor: +crestFactor.toFixed(4),
+          indicative_torque_pulsation_hz: [6 * freqHz, 12 * freqHz]
+        },
+        mitigation_12pulse: mitRes ? {
+          thd_v_pct: +mitRes.thdPct.toFixed(4),
+          hvf: +mitRes.hvf.toFixed(6),
+          nema_derating_factor: mitRes.outOfRange ? null : +mitRes.df.toFixed(4),
+          ieee_519_pcc_voltage_snapshot: mitRes.ieeePass ? "PASS" : "FAIL"
+        } : null
+      };
+
+      lastSummaryText = [
+        `EE 288 Motor Harmonics Summary (IEEE Std 519-2022 ${busKey} PCC Voltage Snapshot | NEMA MG 1 Part 30 DOL @ 40 C)`,
+        `Grid: ${freqHz} Hz | Ambient Context: ${ambientC} C | Motor Rating: ${ratedKw.toFixed(0)} kW | Spectrum (% V1, h5..h19): ` +
+          ORDERS.map(o => `h${o.n}=${pct[o.n].toFixed(1)}%`).join(", "),
+        `THD_V = ${res.thdPct.toFixed(2)}% (limit <= ${limit.thd.toFixed(1)}%) | HVF = ${res.hvf.toFixed(4)} | NEMA Derating = ${res.outOfRange ? "OUT OF RANGE (Consult OEM)" : res.df.toFixed(3) + " (" + (res.df * 100).toFixed(1) + "% -> " + res.deratedKw.toFixed(1) + " kW)"}`,
+        `PCC Voltage Snapshot: ${res.ieeePass ? "PASS" : "FAIL"} | Current TDD: NOT ASSESSED | V_rms = ${res.vRmsPu.toFixed(4)} pu | Indicative 6th/12th Ripple Freqs: ${6 * freqHz}/${12 * freqHz} Hz`
+      ].join("\n");
+    }
+
+    function copyReport() {
+      const btn = document.getElementById("copyBtn");
+      const done = () => {
+        btn.textContent = "Copied Engineering Summary!";
+        setTimeout(() => { btn.textContent = "Copy Engineering Summary"; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastSummaryText).then(done).catch(() => {
+          window.prompt("Copy summary:", lastSummaryText);
+        });
+      } else {
+        window.prompt("Copy summary:", lastSummaryText);
+      }
+    }
+
+    function triggerDownload(filename, mime, content) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function downloadJson() {
+      if (!lastReportObj) return;
+      triggerDownload("ee288_harmonics_report.json", "application/json;charset=utf-8", JSON.stringify(lastReportObj, null, 2));
+    }
+
+    function downloadCsv() {
+      if (!lastReportObj) return;
+      const r = lastReportObj;
+      const lines = [
+        "Order_h,Freq_Hz,Sequence,Magnitude_pct_V1,IEEE519_PCC_Limit_pct,Status",
+        ...ORDERS.map(o => {
+          const v = r.inputs.harmonics_pct_v1[o.n];
+          const lim = IEEE519_LIMITS[r.inputs.bus_class].indiv;
+          return `${o.n},${o.n * r.inputs.grid_freq_hz},${o.seqType},${v.toFixed(2)},${lim.toFixed(1)},${v > lim + 1e-9 ? "EXCEEDS" : "PASS"}`;
+        }),
+        "",
+        "Metric,Value",
+        `Bus_Class,${r.inputs.bus_class}`,
+        `Grid_Hz,${r.inputs.grid_freq_hz}`,
+        `Ambient_C,${r.inputs.design_ambient_c}`,
+        `THD_V_pct,${r.results.thd_v_pct}`,
+        `HVF_h5_to_h19,${r.results.hvf_h5_to_h19}`,
+        `NEMA_Derating_Factor,${r.results.nema_derating_factor === null ? "OUT_OF_RANGE" : r.results.nema_derating_factor}`,
+        `Indicative_Output_kW,${r.results.indicative_motor_output_kw === null ? "CONSULT_OEM" : r.results.indicative_motor_output_kw}`,
+        `IEEE519_PCC_Voltage_Snapshot,${r.results.ieee_519_pcc_voltage_snapshot}`,
+        `IEEE519_Current_TDD,NOT_ASSESSED`
+      ];
+      triggerDownload("ee288_harmonics_report.csv", "text/csv;charset=utf-8", lines.join("\n"));
+    }
+
+    window.addEventListener("resize", () => update());
+    applyPreset("clean");
+  </script>
+</body>
+</html>
